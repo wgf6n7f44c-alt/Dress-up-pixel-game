@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pixel Dress Up Studio</title>
+<style>
+  :root{
+    --pink-bg:#ffd0ef;
+    --pink-border:#ff8ad4;
+    --pink-border-dark:#e0559f;
+    --cream:#fffed3;
+    --lavender:#e7e0ff;
+    --lavender-dark:#b9acf0;
+    --skyblue:#eaf8ff;
+    --text-plum:#7a3b5e;
+    --white:#ffffff;
+    --select-pink: var(--pink-border);
+  }
+  *{ box-sizing:border-box; }
+  .duGame{
+    font-family:'Trebuchet MS','Segoe UI',sans-serif;
+    max-width:640px;
+    margin:0 auto;
+    background:var(--pink-bg);
+    border:4px solid var(--pink-border-dark);
+    border-radius:18px;
+    padding:14px;
+    box-shadow:0 6px 0 var(--pink-border-dark), 0 10px 22px rgba(224,85,159,0.25);
+    image-rendering:pixelated;
+    image-rendering:crisp-edges;
+  }
+  .duGrid{
+    display:grid;
+    grid-template-columns: 46% 54%;
+    gap:10px;
+  }
+  @media (max-width:420px){
+    .duGrid{ grid-template-columns: 1fr; }
+  }
+
+  /* ---- STAGE ---- */
+  .duStage{
+    position:relative;
+    width:100%;
+    aspect-ratio: 57 / 60;
+    background-image:url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADkAAAA8CAYAAADc1RI2AAABjUlEQVR4nO2bsU7DMBCGL4g56oiEuiF1YOhDILH3YZiYmfow3SvxDjB0qMRWVWIryguUwZzt2Km4gC+t4/9bmrqNzr/sz1ku1fHtcKSRc3XuCQxBESGvo5H1nujp3n1fbgaczh8I5/p4G/2lajnJAVe7IaaXnsW0M6gLud4T3dVm9OFm6Oml4fXTfH40raAmZBiw3p5hhgloZp1BzcHD+9oP+HziydJ3vC//qVtv3S70XDUrOZ8YD3NeRYZXczElev8iIl7J5cYMnkJ79VLX5QPoB9lz8qXqN56KRHVdyPCxkaOTTJClfbqOycnodP2N3JwMKMzJkJydDICTFjipCJyU14WTFjipCJyU14WTFjipCJyU14WTFjipCJyU14WTFjipCJyU14WTFjipCJyU14WTFjipCJyU14WTFjipCJyU1y3MybH18XgU5GRX+2fOTq52JffWEZkfm1l84yU76V/7raBeb11BTb0Mb9uc8bYpU0Xvhcwn7vrSm+wZv9k+CEjUFXKEFPFeSBEhvwHWErTsFpGw+AAAAABJRU5ErkJggg==');
+    background-size:100% 100%;
+    background-repeat:no-repeat;
+    image-rendering:pixelated;
+    image-rendering:crisp-edges;
+  }
+  .duCharacter{
+    position:absolute;
+    left:7.02%;
+    top:10%;
+    width:82.46%;
+    height:78.33%;
+  }
+  .duCharacter img{
+    position:absolute;
+    left:0; top:0;
+    width:100%; height:100%;
+    image-rendering:pixelated;
+    image-rendering:crisp-edges;
+    pointer-events:none;
+  }
+  /* layer order back-to-front: long hair, skin, fringe, jewellery */
+  .duCharacter .zHairLong{ z-index:1; }
+  .duCharacter .zSkin{ z-index:2; }
+  .duCharacter .zFringe{ z-index:3; }
+  .duCharacter .zJewel{ z-index:4; }
+
+  .duResetRow{
+    display:flex;
+    justify-content:center;
+    margin-top:10px;
+  }
+  .duResetBtn{
+    border:none;
+    background-image:url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAAKCAYAAABWiWWfAAAAwUlEQVR4nK2SywnCUBBFz5vk4UMku9iBJVhDmhDSgODKJnSlHQRswhrcuksJIZsgko9JXETxF4RoDgwMzHCZO1xVr46CazYkxYSs9OjKwNrj6JAoXdhomRGlc5Z1Z52Gi8e69NByEBQBY5O8zNeqqW/9M2OToAiEvIKyHv541u24ekReIQC8O/xmuX1WATexnuhHLCvlIaY4ty49P7vt8XeMdQKw0eITZ8HHQpeoxJmDFt+mqHa4Zsr2j9C6OiRKd1eGKz3vOqQslwAAAABJRU5ErkJggg==');
+    background-size:100% 100%;
+    background-repeat:no-repeat;
+    width:34%;
+    aspect-ratio:19/10;
+    cursor:pointer;
+    image-rendering:pixelated;
+    image-rendering:crisp-edges;
+    padding:0;
+  }
+  .duResetBtn:active{ filter:brightness(0.92); transform:translateY(1px); }
+
+  /* ---- CONTROLS ---- */
+  .duCatGrid{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:6px;
+  }
+  .duCatBtn{
+    border:none;
+    background-size:100% 100%;
+    background-repeat:no-repeat;
+    aspect-ratio: 20/12;
+    cursor:pointer;
+    image-rendering:pixelated;
+    image-rendering:crisp-edges;
+    padding:0;
+    position:relative;
+    filter: drop-shadow(0 0 0 transparent);
+  }
+  .duCatBtn.active{
+    outline:3px solid var(--select-pink);
+    outline-offset:1px;
+    border-radius:4px;
+    filter:brightness(1.08);
+  }
+  .duCatBtn:disabled{ opacity:0.55; cursor:default; }
+  .duCatBtn:active:not(:disabled){ transform:translateY(1px); }
+
+  .duThumbRow{
+    display:grid;
+    grid-template-columns:1fr 1fr 1fr;
+    gap:6px;
+    margin-top:6px;
+  }
+  .duThumb{
+    border:none;
+    background-image:url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAASCAYAAABb0P4QAAAAwElEQVR4nO3Uv0rDYBSH4Sc1WJMupZZQahdXEfEGvP+1iHcgYtpKVcSm1sjnEFFiIUjtmHc6f/i9wxlOFKaPwbzg4Y2PQAhqPG1+6v5hfRdFHEQMu2QJiM0LpksmPe5XGsmL7dmkV+UvB2SJ2GLNWV9+ftIsa2B0c8diTZboKAMv7zvLUOXL6lQds+K72ZkyMCu+hHumFbbCVvg34TjluPsvSX51yjgFseER10uj5w2/f8Sq3E6ncb2PcPvKxQB8AtTZOPXDVOC0AAAAAElFTkSuQmCC');
+    background-size:100% 100%;
+    background-repeat:no-repeat;
+    aspect-ratio: 20/18;
+    cursor:pointer;
+    position:relative;
+    image-rendering:pixelated;
+    image-rendering:crisp-edges;
+    padding:0;
+  }
+  .duThumb img{
+    position:absolute;
+    left:50%; top:50%;
+    width:70%; height:70%;
+    transform:translate(-50%,-50%);
+    image-rendering:pixelated;
+    image-rendering:crisp-edges;
+    pointer-events:none;
+  }
+  .duThumb .swatchDot{
+    position:absolute;
+    left:50%; top:50%;
+    width:55%; height:55%;
+    transform:translate(-50%,-50%);
+    border-radius:50%;
+    border:2px solid rgba(0,0,0,0.25);
+  }
+  .duThumb.selected{
+    outline:3px solid var(--select-pink);
+    outline-offset:1px;
+    border-radius:4px;
+  }
+  .duThumb .duEmpty{
+    position:absolute; inset:0;
+    display:flex; align-items:center; justify-content:center;
+    font-size:9px; font-weight:700; color:var(--text-plum); text-align:center; padding:2px;
+  }
+
+  .duArrowRow{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin-top:6px;
+  }
+  .duArrowBtn{
+    border:none;
+    background-image:url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABMAAAALCAYAAACd1bY6AAAAzElEQVR4nK3SP0oDQRiG8d+OgxKDhQGFkANYCOk8kBfwBJ5iL2DrFTyDRUQ0BFKK+A/cbaJx1V2LFCIujkpeGKb43nl4YL6sOSsaS0rU4HpGUXHz9HdCf53NVQZd0d0z49LDwe6/jbbyS2IQTEr6nV89Orwgn7bZdZiUgqrmtU6C8inba4zKluFLTVULIPEFJ7fsbCxOa7LFFVJG+6epxmeSsKM9jq8Spfk7iGAlSwL5wbIbmb2Jhj3OH1OCX6Dfcj9n2JM1o6JZ1tJ+AMnCPn5U2ZB8AAAAAElFTkSuQmCC');
+    background-size:100% 100%;
+    background-repeat:no-repeat;
+    width:38%;
+    aspect-ratio:19/11;
+    cursor:pointer;
+    image-rendering:pixelated;
+    image-rendering:crisp-edges;
+    padding:0;
+  }
+  .duArrowBtn.right{ transform:scaleX(-1); }
+  .duArrowBtn:active{ filter:brightness(0.95); }
+
+  .duLabelBar{
+    text-align:center;
+    font-size:11px;
+    font-weight:700;
+    color:var(--text-plum);
+    margin-top:4px;
+  }
+</style>
+</head>
+<body>
+
+<div class="duGame" id="duGame">
+  <div class="duGrid">
+
+    <div>
+      <div class="duStage">
+        <div class="duCharacter">
+          <img class="zHairLong" id="duHairLongImg" src="" alt="">
+          <img class="zSkin" id="duSkinImg" src="" alt="">
+          <img class="zFringe" id="duFringeImg" src="" alt="">
+          <img class="zJewel" id="duJewelImg" src="" alt="">
+        </div>
+      </div>
+      <div class="duResetRow">
+        <button class="duResetBtn" id="duResetBtn" title="Reset"></button>
+      </div>
+    </div>
+
+    <div>
+      <div class="duCatGrid">
+        <button class="duCatBtn" data-cat="skin" title="Skin" style="background-image:url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAMCAYAAABiDJ37AAAAvUlEQVR4nK3SwUrDQBSF4W/GQYhd2ZXFd+jb+RR5OF1JX0DEbpJNaxoxcaFDo2SQQs7qwj3zzzlww/jUjBZUXBIGyYiXA03P6/FywuaG22vuVwSSt3eeWx5mmtfhPM/twYH6SIrcVaJdy6a6PNmvlBW7FkT9wMcwb8ypiul+dBrovxkJzPmndfNcAk+sqfhrflyH/xNOtMzZdJ9/gFdh3pir1oV91upcNNqu2Xdl2LR6SfuO7RqE8bEZlzzsL3CTPdztknjkAAAAAElFTkSuQmCC')"></button>
+        <button class="duCatBtn" data-cat="hairLong" title="Hair" style="background-image:url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAMCAYAAABiDJ37AAAAxUlEQVR4nK3STU7DMBCG4SfBQgpd0VUj7tDb9RQ5XBEL1AsgBAuSTUsJasyiAkKIy48ykiV7RvN+39jO4nUdTRj5lDAIIu621C33u78Tygsuz7makRE8PHPbsPrv5FuqHSFnUQg2DWWBEXdV9vWcEi0LNg2LQq7teO1+hqVy8NLRHhkBDIXfG4eOquy4hvmezvdXHmvoxyqmnY4C+w5/W9sfBsCzBKDffEpkFj62wXLOzdNnMTXuqWt43LOcgyyu6zjlx34DQ4pBA+a8aEwAAAAASUVORK5CYII=')"></button>
+        <button class="duCatBtn" data-cat="jewel" title="Jewellery" style="background-image:url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAMCAYAAABiDJ37AAAAuklEQVR4nK2SQQ6CMBBFX7ExqaxkBfEO3I5TcDhdGS5gjGxgAyJG6oI0klpKNEwym2ny/v8zFfpUaVasYE0YgEQDlwaqHq7t74RkB/stHEIQILnd4VxD9m/yBvIWZACxQlLUkCjA4S4X3zOXcKKgqCFWBPQDPId5UKY/PSf0GKAfGeNRbNGl+Pb7hL98ZePGFd9RfqBxYmBzzruXBdx41A3Et4ZQToBpBGXnNbq407KDNAJA6GOl1/zYb4xZQ6nzkyfhAAAAAElFTkSuQmCC')"></button>
+        <button class="duCatBtn" data-cat="shorts" title="Shorts (coming soon)" style="background-image:url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAMCAYAAABiDJ37AAAAsklEQVR4nK2TTQrCMBSEv9QgxK7syuIdejtP0cMpLqQXENGF7aY/RkzcGFol1lr6rcJjmDcDL8LucsuESCxwLCHXcKr+d4gXsJzDOgQBknMNhwI2Y4OWkFYgA1gpArICYjXSzKVUkBUASLSBu3kXpKJ9u+S+meNmQJuXIUBf267RNzoS6RX4UvmSeQh+rx9A8/gwnA2o1UfYFpUkEeyvfuHQU7o0kEQACLvN7ZSHLab+ek8fxDxiGQWdhgAAAABJRU5ErkJggg==')"></button>
+        <button class="duCatBtn" data-cat="fringe" title="Fringe" style="background-image:url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAMCAYAAABiDJ37AAAA00lEQVR4nK2TUQqCQBCGv7ElMJ/qKckzdI0O0hk6hWfoIJ6i6CE6QBH5kL5YZuX2oJDZGiT+sDDM7Hwzw+yKXkeaDqXQwCGBKIPj5X+CO4BhHyYOCChOV9jGsGjbaAL+BZQFYxvFLgbXBirdLQU8Q+4emBsKuzbs4hKY5XDP30FfYFTaM0NyILDhc6JbDlnBsACo53kGmC/NReRtqu8oxWiBGEON/p/Ac3nq8htg6bMG7FUuttm2oyB5AGAxHUGY/g+pKkxhWmxS9CrSXT5s6frrvQDgZEdm/OtMcQAAAABJRU5ErkJggg==')"></button>
+        <button class="duCatBtn" data-cat="accessories" title="Accessories (coming soon)" style="background-image:url('data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAABQAAAAMCAYAAABiDJ37AAAAwklEQVR4nK2TQQ6CMBBFX2tjgqxkJfEO3o5T9HC6MlzAGNnABkSMrRsbKqE1JvxNZ9L05/3JVNhTbVlQCgtcWqgHuHb/O+Qb2K5hn4IAxe0O5waKCKgWkfsWdAdKwi5BUjaQJ7/NtIhQJlA2AEgGA08TNov1Tg8Dg/kYAkzTaPEd0xk50qmx18pgDH9moXpGKmjmU7jaJ/XVvyaEq5nZFHZ86J9zhOnIJTlkUPXhDI42FrXq4ZABIOyxtksutlj6670BZ/VR8oXqRKYAAAAASUVORK5CYII=')"></button>
+      </div>
+
+      <div class="duThumbRow" id="duThumbRow">
+        <button class="duThumb" data-slot="0"></button>
+        <button class="duThumb" data-slot="1"></button>
+        <button class="duThumb" data-slot="2"></button>
+      </div>
+
+      <div class="duArrowRow">
+        <button class="duArrowBtn left" id="duArrowLeft"></button>
+        <button class="duArrowBtn right" id="duArrowRight"></button>
+      </div>
+      <div class="duLabelBar" id="duPageLabel">1 / 1</div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+(function(){
+  var ASSETS = {"skins": {"fair": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAFT0lEQVRoBe1YTWwbRRR+u3ZSN3Zqp3GqxIkISRoilb/QtAIk6A+IE1K5gbhwqpC4VEgIBBVSWwkKggviABLqiQuCY09ICEIBCUSbEv4qtbRFhuBEbez6lyTE3WW+8c5m117Hs2NboSIjxTPz5u33vm9m3lvH2uX3jtCt3PRbmTy4bwrY6BPcPIGNPoFgiwmYEniahI+0SysE2KT1v4t24JH9B+zx72e+tMdGV8T2Z8amxTQjwCYSXC7R8MP7bZLVA6cYrCW/PkPlUBhDgaEsRFUAD2wWC7Tz4EEQ8dWE2MvT06RFuvEs8JREqFQhEzseWCoqkXcqhXjgAM8S4VyWGiudgNhBqQgNnG7fd4B7XDl7roGn97LKCXgjbZDVrwCRdO2i6xtf6Qo52R8/+uaqQSZwNGThiZOvOJdd42NH3xBlx9RJKx8/+XKHy0Fhovn8Om2O7d1jhzn87Ev22DmYuC1BL776vG16+7V36OIfKXvuHJz64C17auWBr2rU1Ak4gwsWXmRBvlqU8G+2930CCChOQdv7DEVDHdQb20ZXzv1Ipz9+nw7tm6jL6fRXF+nQU8/R2J57KZ3NU255lcyzH3J/RxXydQKySYzk4gnWH4/xHuR1Xeckri6kSRsaoideeJ1A0qvBjnX4wR/k8Txw0AQuG9qx+EKDD5kTMOOJfgquLHMojaVq+MkTPLhhsPQ1uR66K6rRLzmTJmMazf46RzT/xVrogUdo8s4hms2ath8WgQURwCl9cszGKm8J0WJqgbusgXiPZE+AFtJZCo/upK6RMY5kmmvkHx/v5TaIKEOPkzxW2Bx2rKMJf4gHDhpwgY84fppUEmM3cArinop7i0CGcZPHG96xnZLXMqTzYlpLAXaDEYYfGp7T9QAZ37tzAHGs3a8F8bBIXyEuYqCfX9AYu8doqeQcJXbdx8fnP/+M97sfmOQ9hfsqPT5L1/n4/HezvN/96GO8T134gRLDFazs3Bz/Nrc4X9ks2SvkSwCPyj56mRAhQticfeHnn0jv2ELhqYeoNPMNGasr1H33PU4X1xjk04y4aI5TaFiRZK6QxnaDJfKAGfxnicqdW9l8nr92o4OV3ROB0S/OzNCyoVMgnyF848+nM3SzM0QrzB6fmnK68nHurwp5hk8M32T47ArNg3hD8gCQEQA/kK6UG8qyfBig6OAg7DVNi/SQmbtB5Y5O+nP6UyLWE0tU2L1aZRM0kMYyI82TWIo8HpAVYIGjIxPB6gnonRgl1KTMpatUyt6grmgPwbZes8jDRZq4wPMjQDyDINZpCFNtv/2OUarUm9q1Ohbf5IGjIoDHR0kVXymchJbZnU5dWOIvpcgwUSHJfv5jJTSxayuFPHJGlGYnhp+x9IusClSjUtHwCg7y3ZEYbevuIT3TQ1HWYw57dePPMxxmV9p94KkKwLMBKhVcIq59e53MWI7ywWTNH+xYF61CvgDyAWFT6ZWvkBWMiSiWGZkArtOOB/tI+63Aamm0lks8R33jlZebtfN4hTcbv6kTECQ5CfxEgtY3PkqanqdSKWv/YQ47mvBjw6bJA08dJBzB83azft/h8/j9IxS3V9wD26/qebeX/ExdgDsGL638arjt9WbKSVsN2CoBwOUivEqrCGoJbBl54AbfPfWRwK/bHzn8dN21di3I8ELsZspou7j7wt0UYG0Xvhu5fjPy2kYrP7iv17qKTeYfGi9ckKhp6yWwcF6nUiklt0oVarjTgqxXX08kE4ZN8S3Cbw40Rd5LkLA5rpcwSfV+BLSNvGCqIkJWQNvJq4qQFSDw/3P9/+JNrFKpWnFSUnH/BRA+5/PTH40KAAAAAElFTkSuQmCC", "peach": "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", "tan": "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", "deep": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAGsUlEQVRoBe1YSWwcVRCt7ulZM6uteCUGEmI7UmIjg4SEHIKEzAFOoMhw4MAhJ8Ry5hTlxJlFnHLgwAEiBDcuERIhAYEEEYks4ZgIQQJ4S2Y8nvHs00297/6t7rHHvYwFCkpJPX+rX/Vq+b+rR5kbDtG9TOq9DB7Y7xvwX0fwfgT+bxEw2CD7s9kxxtq+krYP0ixQ2UTUEjecOYB+Cj/LxS00gjYqdYufJxRzOnCj9PAesIAAuAnYExAYxIbYeQMbEtQAAd4vcDti9DsMCWREkBQyegUuDUHUktEwletNRARO8W2EZs9bKdit9ZMubrJSsQjhCUpaRy66yglisKtQk8EvFmzz+yKzDq5XUD75fMsPcgYcmG7lS2WewJ2pKJzBh3Li5nTwyMHtQomMbYj43RrrSyXlWtDW7y1kHBvus3T9spy3+vZOMhbGtdrWVDXU0vU23zahcq1pZ7H6u8jzdZB7igArhycdCm8XylSuNUjLqeJDA0YAfJIP6qHcDofv2G9Z5rHjOwKQOznUZ3C6KO9dXacMe7s/m6Yv3z9HV65coeuXv+qqeurkMzQ7O0vPvXGW7m5sUpENe3PmINLKWFzJS0fItqsc+4JXA4q8CYJj7PXr3D4G8Kqqkq7rdnl0/q2XdzUC4M+8+4mDV+6HEUw/cUpOcVvjB5HJ8ONKXgwoMug0JP1ZKK+ripL67LdKTCo3zFN5PKPQQtGgR7MKfXr+A/rwnXOW8tfePksvnXmdft4wSPJhEadeyjl9OFHTDaP0QC4prGFjUAi6GuHlGhW5jAML4SPZAzEoNwydHziK6Pmj/aIFuBZP2cFjAWPMYx0k+bEfckCQC/m2i8HTxzo7FJ7Y8wlBKG6LerNJtYaVt0IxXzKifXBg+3YSAsWM80fOSz65Dz5ACkEu5EMP9DGmkAuubdzPuv8rsTU53JeA0IFklLYabcol45RCDaOrNP7EKUqkc/T71e8E4lZhRbRDtvfBCt//IC03JNqHZp6kymaBln64RElVpxLXQoVylQ5EQrRWrgsjFpfzFWYWNbnY1OXHyxlosFfCMrTwSjys0aG+FEmvIpF03aCQKlLEGEjFRYencfmHoXutVAWb0mY+lfkkA+c93c6XqNps4TYSZEYBe12LJC9nIMLgmwz6+4f7099GQqFis60THkkAY4IngOe3M62XqmI5v1UjjKVR4JPgwSBlQS7kQw/08ZIreOz3EgHwgXCVQvnGQCYR7kvEhjHuJHhys9qQ01YE0vGIiJxcsLf5Sm15rVhpcgCy5rzr7SP3+3kTC6GspMHK2myAlIFWpAc6SC888Cy8n+OvtYi240Kx+LGH5eV4AkyevI49krykkOSVbQRGyIHZWlkBZKBwSKXBdEKR4OX89qoji2A95PkGD1lBDMC+1aXVwl10OimqRen42OM0MTrFno+q46MnxBjzu5EpZ3W3NS9zflLILm+ci7Svf13dmDk6mHXUz+MjJ+jw4DHBOzEybUUGEwu3frTLIN5fYjkLbb39tGPBx8DPIXaIjW7n9aV4RHtKfmLOTc/Tx5c/cvDZB6+cfJUuXrsgpvBBX220vuHBqXpr+2Vo5/Xa79UA4nr/Ar8PXnhkICuiOZAZpbnpF3fov3jtcz6sf4n5m2sbLb7/v2Dvz2OiFwOCppAd4Hyrrd9kjx5BJADyxt8oWJ0kwcPzzP8Hv8wEeCeX/1HgCHSoanCya1xy2HMeFw/GshVbuETAC7fFg0C3jhBi+9mPCEBchKFWb6wU+GioCqcVkCtAzumloFzgdIHnDV6os0lxG4aeup4NwL0OspcQHZrjDFQ/cjCDE7njzcVzbS4RUD51Be9BR4dKDjsKJzeShVwnn8wPzJuFGAokOH43wjyCYZF9vzVpdrzgAmvQF5mlTxZxSBF+8BdLN5kq1sEHkvvEoIcfzynkpoO/rRAFvNS6GsDuT6Ec30/qpsyvjiXecGdiKLcnPHP9DvOCf19I65bfLtLx5z6ih6K/ymmhtQ3D9esJMvkeSjN/iOO1zkMcaDy4Vh3FkldcQVKozvVPg0Hg7w+AhmJEEt7fMwJYnxzKQSf+5cCBB3+Zr12V6yI4xWEEj13JbwpVuGRQ4HGWDBC4LtGXBnDXlQAa/NiH/YiIBrncx3ewL/JjAMCv8F2NcDu+Znxp3J05BrmQz8u+jPBqwCILh+oxfrq+iMDQA0HumKln0ascTb79XDYAuEwVF9aelkVqMSbo80TIPVdGLn9lzrodUldZLgyQD0fpXnBBlpcU0lgq+HBr/Bukm/pgiCv9Azt7UDNpkc05AAAAAElFTkSuQmCC"}, "hairLong": [{"label": "Long Waves Blonde", "data": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAADu0lEQVRoBe1ZXW7UMBD2IpB6A1SByjvn6Ek4GCfpOXinAlW9QSUeloydz/5mPLaTbMLysCuFOOPx9+OxnUaczq/fwwG/s4N5cmIXh95fjFAAtOi7h9Lz9ixt7t/NzF4GzoEFF+mpZfvensXMLibeWa4Nz33xHmAyxBXxshbF1lRgF0KjqoW5uDpLDBQSuxSMmlWPLSy9X4ZGRgaS+BaZUfz186OJ1I8/fj3VQY6AqxjpmjgNjtHh+nZECyGq1mpHyUMzycRmA13xjnAR1SWLqou5+TGErpGBifEp9OFTCHLRz4iHaNwp020iD/dg8BKf4XSRpuDYwJ/fIcg1/4hMBEAE7kgb3ZGfMQg38RFnD2xsoB4N8rrnssgm3L6BtP6sLNmgm8gsED0LHjZ+Cfv8pX9qeQYEqIDRWlRlVjD7PCh84p31FE1EZ98DKQlnMSVSE7O1ZxWEF7iFinWkaiAv57AB/9isN1MFktG2N2rxlhdmzB+CWEJp5pcJ2HPmmXENbtYLA6H75zDTXLuNSsw6ZAllNy1tanO1knaKg6v7dk5ccSmnCsCV3vmQJKXlC/Ej7sxTLynog95JQVlCkIMkPP8v94YuMXAKeGHYnT91oqT/2ofLC31Jb6xQqUDbxHCPHGRO82rxmRIG0nqDidydGxoshw9r+HxFX94fMCBKXBMLToNDXFS8jnghZgNNITOYzIo/M82RqzsiRyW+A8OflEkcHVHeuHlz5RJ6ORtj56FwpwqowCLxIoyqsVGnO2wsXoaVyc0rAQa4MzE0zl2izyAU29Ls41gdxUTkKgYsNY4tjgvYdFGp++Q81m/H8RFvxq7SPB2UVBuwjik5fhvPgGSCM1a3M47g9sQ2dNUGWEJjEFJm8q1VGK/7Ab/o0KeQWV9RKIM0Zmg6mVafSpN53/iIL51EmY+/yPAi08A4ujxzKEV6P2TQEm62NAenySSBk+PSvnuoOLwlJEm40unUF49N3RalhYyXjvAVTmipxAusZ0DTtZ6k1FTuhftBizcYLapeXBvQpfM/8oHW2A9Td6sSfryNgyqUcVpfVKINQJx392arR+5h2Jgd73HYMea5Z6B86MggkNGyMVh4dNfq1NmKp3HABY9E04x3x/ExmoD0v6V82FRCxCRTvvl66hFmvPwCAx/j6qXSwwt8jAKK7xh8zkfbBH7/5VvOeXl9khwIQ37uNw2Ve//xEePCy8/q/6tHWBF6ZAD8I7BRP3Dkzrnc5pzF7d4eWAxyzcSbgWvOvnDfKnCrwIUz8Bd3IxdYXW2vigAAAABJRU5ErkJggg=="}, {"label": "Long Waves Auburn", "data": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAADuUlEQVRoBe1YO44UMRDtQaRIBEiESCTE3INjEHIFIq7AUbgHMQk5EsFK5Az9av2qn6vLdk9PD7vBjjTbdrn8Pi7brdnTxzfTLT7nBPSUxK4OPb8aYQGoRL9/uQx8v7O2jh9m5igDZxW8SL9vxbHZEMwcYuJZJNvR74rP8IohrUiWtil2SQUOIQyqWpibq7PFgJPErRDEXNRtYYXzMjQyMmDiW2RR8defMbLuf3q7jmmEXGKka+I0uEaH+zsRDUJWrdU2zSMzxcRuA13xiXCI6pKZ6sVc6U5Tz8jIxPAWevbi1YSvfoJ4iuZTU7M28/icAp7xRc4MCLGhgb9/fk/48iNkEEARfDJt9GS+Ywiu8SlnD2xoIJlM8mToqtAu3K6Bsv+iKhzQXWQRSPrA48H3cIPfx9HIDADIwXQvapkrlIM6iq+8RY9rUrr4HrAk3sWaKG2u1pFVAC9xnUp1lGowz3PUQHptJodpBeJo+xsr8ZGXZmYjFT+3EIJbP0euvHJegut6aWCiQ0V8jO2oE1vI3bQE6+Fq5RwVJ1fv7Vy4bCtZBegqnHxqQmn1y/gtnsqz2lLUR70Q4FuIapjE/mN5tnTBwIkvjHjyIZ4l/d9GMl7qK3qtQl6BjonhGbmRuYo3iHdKGjA3NOGjS6MCW8I3a6V8os/PBw1ASWpiw21wExeRNxMPYjXQFFLAsCrpyjQnXj5gHFF8D0Z/Upo4vaKyieVweQmznJ2x80h4VgVWYJN4CJNq7NSZThuKxyxZXN8JNKCDxtC6d4XeQSS2p9nFiTrExL3OFiOvLR0HGL5S6i65zm20bT7wiB3zMh2a4xVgMDpmHE+AEVBMaMrFbeIodgbS0rUyoJNbk5hTyPdWYbjvR/zQUd1CcX8hQUG4+ojrZ76ZLr6VZvOp8RFfuYmcT3+R8UVWA9/d/0slMycmMMdBJd5q1hyShUWS61JG7BZacWRbCEn82u00EM9D3RRVqZhfhtz3Ie5d8AkntazEY0JmwIF6DZRay73xPFTiI0aPrzVWGQilS3/kE6h1HubxViXSeAeHVfB5QZ9JqQxQXPbMVqtHnmHEWJyfccQ5sd8z4D90MIlkum0iWOmne3Uea8VtGnHJg2C8cSwx/NFrNAxZ18vHQwUiJUFW+PXUE+p48SArbtgqPbxJr9HMACefHXS+Vr/9WlI/v7OVpTDmLwl1C+Oe++WHt6cPr5f/gJcpIyxLGxkg/QhsNE4cPDVX25qzud07A5tBHjLxycBDrj64nyrwVIErV+Af+TsIlXomgN4AAAAASUVORK5CYII="}, {"label": "Long Curls Black", "data": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAACwUlEQVRoBdVXSU7FMAxt0RcsgA0bDsCK+5+HA7CHBRLSpw515HhI7CR/qgRtEvsNdhPK+nK/3PR1d9PqN/E3b+AwoQPHAYx1IDelRg0IsW+PtoSP72VprAu8DS1kymsgEdXE2DbsFQ1vM42mXEZWxyl0EvG2rWWBzu1X00RrE0fEAxn9QRFwp/NNUaQz2A2KVTzXDETFF8D7wBJrzWcMr4mageoGJAItMTiP9yzOkZtCiAmem8eWgVbrQJQlLIM7HzxYph7LgKf6Tn1jYa0umAYqtLMqzym6cHsMcOKLjqMGuqoUcBjGjxoIaDlPqGVgJX8NqRLzNKBBA88Cf9dhdsYyMKDhvKnejzmzApPlUh7RDY3LMpCTv35TGozXJytaQ+6cI3wL4Uv8GqT2NZrEvz6IcFodsUjIxBqf2EXyaTrOBYTJz5+8JDTwPdAlHuAdopIKZ1whlBSzMAaA3MBCghPh9qsAw8kz3AteRVeSIAwowoRrJeYUUy5ej4FTiJuG6T1XaDWK1k5T8g9EeVzQogNkx1sAYRILiM1XcS1d3IC3ukBWJWTiasMIltDHDQDRarlVVIyacOXveoR40GPtATCRwK3jSzEzfYoUUhVfMwBrKclhBIyaBACEF/sjZlbfIxwxtVcI1/CORnB80ntEPAjxGIC4lolUTVZhyLMutfpR8QDuNQCxrtcEAgevEE/TAGxi50ZWq4pmSHeqcRAf4Ax1oEmMYgfvIR7rGBUgzi4MaSccgn8DVl8tzUBKJmBDokaSUcO+uUGXMMENHDFphHh2LmrajAgTzU08W8xsvJs3sL4/FzXRNk8RQAbiffT8Y0+OUwIV+rIteHs7UIBQJZ3P3XjcgAfIE9Pjw4MrYvgpZBGLRCtwcJ7yuF7nA/mAytx4bOWJK3jQdIIs/gq5XF/Qj9BHDaTFa6w+FIzoKkz8AUVvfE1s/KOWAAAAAElFTkSuQmCC"}, {"label": "Long Curls Auburn", "data": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAEEklEQVRoBdVYzYrUQBBOdlZRUWTBs28hc/amR1E8ic/hxbfwETyJnvXmefFVBBFFRZmN+Xry9VaquzrVSWZhArPpdFd9P9Xd+dn25f3mqI+To1bfiz96A6crzEC3AKNdkBtSaw0kYrdntoTzb00zMZ7g9WhVprwGAlFJjG3DHsnh9aZpymXEswdmi88JtO3sR0QOjRRTpgzUiEfF5E8Sy/7JytaYKBmoFS8Fs22JtfqZJ/dOcSZKBiLIk1evI7BqsLKqO1xSJM86xswln5gJnRuvLQNF1322SR6R/Q0PlqmnNV4lugn3VlX9stNIUyRux/2R5bRmIIW/7MkCXQ7Pbs3CnWNgtsJDJNYamFWlCuHV+LUGKrRcTahloB02jlZhbjQdOPM6wS9tYHBYBmbyX32a92Wuem3OtCJ5ktnIYVozoJP1dQ5rzT7Np68jV85ACJ54kEUANH6d3BxdT13UxAsdWRPagCVeTm1Wn1eUM27EVzKhDcQXOKFyBCb6D90c8QoTI97EwGh0f5Gdukzc2l0uXo+BtYWtimcaOLlzTxKhGvzJ/rXb5IjVVzoSvsQAn8APHj9qjOQInqA5O25d/M5FJrjghw4c1KUTtYG4cc7fvQ3J2sRwF2GlAp4hSHNZsQFL350oHjrEEfWxTxtAf3wPogkG8yzIYtVqTBCnP4d8gReHUHmKL70PWV9kAArg+vYlyQbRSVWiiulGl8GLWWLZmBwlAwRKjID0X7sJ43d3P3E2CQiSOXffN7dD97Vu18gZ9AgnXm4JcYznIE6Asj+eYUhWMg6oBuNKsYLHVRSPAcgYmZDVGqpormXlgZex+uggXq145HoNIDZWRFeQywlBnkPHK7zI48GaNIBNrDeyARxmwRiTS6wYh/wKzsb7QQPcIrGuKhLkMTUuYsHjngXLQCKWs6CmW/AuawJ3exaf0Am/ZSpnICRT8DJZy7KpYdjc2ZnReyD8S5GJ2+cvrPehZcoc2XiVAD8O6Bk0JTOjDURoJH/5+Km5+PE19GGK8cNalusZDyH5iwCqIWPYZggxyYF+8IKfJhirz/pJHP+piwpQPO71IJXChydwgqc7MtdJFflERix5iC91DEtptMFPuVwkkUyS/WwveH0AxEgAOnq80YMNfTxQROrJamWgdca04kD1xdQnIqx8Z39LbM4yeafy9R4IwvgRwTUPEBCs8PZZ0tMCHzw4YIQmqKfvTgqnDYRk/WfXbN4MyQmAjl14Dfx24HNB6U2MpP2ttL8LfX7/IYD8aa+3N7q/YQZQFb58uRicQcTFuedrer6w2R8+exo+bHIbGNDaQEjiZgHYsCZD5bF5SeTU5Q4jrrgjdWLZym/i0SqQT+KReDBDPG9nVHKI6gObuJJPmAkPstwT+T99W06XN71AywAAAABJRU5ErkJggg=="}, {"label": "Long Curls Blonde", "data": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAADnElEQVRoBe1YO44UMRD1oEUQIA6AgIhoxQUIkSAi5QRknIBsgsnIyMg4waZEIBFyAbQiBoREighAIA1dble57C67ynb3ktDSbHvsqvdefezt6d3x2yu32fXnu3Mn1zeDB+BLm6JfAPj/AC4gyVWKk+qqbfFoMxOtduJsw+RIAFH41duR8uenOM5HSzvE6A6kZw8A6UwMgpio05sPQDKIET9hHWxmv+gbMedV89/WCkThgSIRNQuvke8m+xljsjr/8jYmYK4crDVVo6UCR5/tkLUs2yDaSox2vkqUgFhNChBAtcsaQAKKpHifSFCUxofr3h798Y6L0z3hY/OLoTUAKjUj2/kWWEA2TyTB8D1lQbIEIGWjNeOiFpYACU/iXeBYAqDsL7y3moink8pgCyDAsPbxM/t7j9zjW1dUEqtBjm/x045RUxl5EPv7Tz3v4d1LC79mA/xSe5GfXoG0nADmAbloQmMDDIRNaUPC9oYpb9FXD4C54qbTxDOXpiHitzg1BQDAAompzWqiAFPArbnQWi0AEhY2V6kXS/NEUhoUNi08bnAX0sEncbyr/KT0jw4MjIS2tBDfzKd3niCvdveifVXmZyTizh21UwjtE4Czz7+ajs8G4Zyvmnk0rLUQ2gzdO8Q38XUHAFWAz7++rC0E5UzaiAvfIBBT+4AGtQLa8baBeJ8bjRcTqAYAhgEMsoIf9F/zjthHq3ggt7YQBuHCsQpkxZbqiArwiKPF31QBDtiSHe6njXtxmwPIhPjMZXMtX0f9lU18+YYohu0JWO8VgX7lni/wc1HdFchKjmI4dm1M9hlOzUdc6w4A0EbJR/1Bw1AAPoiPL/C5iLIK85XrCA+D55PfGtdwAGuIGMGo/x/4/dWEfXjz3LmHz0y2YOTtLdYGfvX3gMrz4wM3sfxzi6127S73lcfK74GxFkrFywJqs6P+E/ZYADVxF7RWCmB+E10TsUL2PLyGM79eiW2Xaapv4sy49HU/beCWx2o4Rs0buUQa5kubOFYA/p1npwG8UsQrE960ifnLgcP71wg53zlvZSOXWigFY9/YW4o86xbxgER2PHiOy+jUYVMAgQQESB+VjBlI/vn7IGZeHuoBhPbpzVCZWl4hnqxtZWvjMUqgAYWXvgTcMp/j5Xw1LKkCcQMvPal/l0urzMj4laNUCsC55Q8J7Fmvkp8ea8jO8BIuj7/UQ7RyALTs8Ec8m3H56ZOs9XzJWwgwrG30F3GM6x3kjpRfAAAAAElFTkSuQmCC"}, {"label": "Long Curls Auburn II", "data": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAADY0lEQVRoBe1YQaoUMRDt/igfEcGFi+9CBG/gXTyCS4/jMbyGa2/gxoWzEBE+IvLBsV9MVVdqKklVp1sQbJhJOql671VVku6Z+fXz6bDr9GOabh4cBp+Ar46FPx79fwDH57jNcK897Zo9u6xso9ke9o+OBMDCXz5eCT98W/u6Z9gRxuZAtuwBkCZiCJKi3n5MkiHG/OT5ZKR8GTNNBr6iFWDhxCFFLWO9TM6LfcKA/5sXawJy5TDXw4ArX5EKnGXWVLYB6CUmO7QIKF0CmwP8M9P+9gZQgBIptQsFiWqzrbPJnvypXafXKokxs+sNgNe6IJuxBHa4imDknvJgewIosp9Boxk3tYgEWHgW7wWOJwDO/oX3QQORKrgCIJ1i+aSh09319OrZNU0PtxrfA9g7Rl1ltIL4/P2nh79nA35rebFftwKqnABLgJZoRl06Tx+GK8PYwFG8ErrodwOQ1rTpeuKlT6RP+BGf3hK6wALJ6a4Y7pa5sDZutggnmFYFeP3nzVVbi7Vx4qi2lU3LT+fsyDosoLnxkzK9OggSFhpZQnIzv/9qSTDHkmhUJr8jMbe2blVA2hYA7z7FThgID4gHb8Enhei+NwDt574PCnfjkuHmAFCFaCWIdM/Wewo1T5oDAmluXJmAbgV6R9wB4pO+Hi8F0Q0AhhkMWaEP+e/ZEvbZKx7k3iVEQUz5WAWZ+6RwRAk85nDYs4mrAmy9kUT61/qRrEuMcADSeemnzKmxyO2o/9QM4OrRE1OM2BOY3yqC/KprvsYvRTUDkIa6r0pOYrRZ7Z7tFU7Nvjq+OQAgjpKP+kOD+xSCsXXRi93yPEBWPSfTmXymKfZOZfEPVcAC/NtjzQr8uv3i1rNm1e3SNfTw//MVGAoAf6uMXKP+4B4KYET8Xr61ANLPyRbJHtkDfg8n/73Czw2tqbmJtXHrPvJaveeG7waAx7k+DWTWIsIpAeRDgQDv5n75TLB4yV+2tSUkbYq++JdC/6T0PMSAxXYUCAYlLu69VyiATAIB1sfLCTvLX/8f5MLrBkDLZ2uGXCqEEfEQr5gyu90A4EWghCBLT2MjrcbTfC1sK4DWEcrrtwU6MGfit45SK4DJ+CFBazZpo9NjQGjhqvAKLhgaetjfDIBnl45VTl1yab+lb+FZvBb2b64Z0QqL3AmgAAAAAElFTkSuQmCC"}, {"label": "Long Curls Blonde II", "data": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAEWklEQVRoBdVZu2oVQRiezYVoEOwV7HwNsVBM4yvYCsF0NvaCTUo5YGPhUyha+Rp2AQXLgMSEkKz7zcy388/ln509WZUsnOzszP9/l7ntnJOu//neXOdr4zqLh/Zrb2BrgRHor4DRXSHXps41kIu9cU/XcHpkTL09xzNmlqlWA46oJka3obeU8E6PaKrJSIuBZvGrB490sb5l/+uXegxMYeSMAe+kialFPCkeor1wkMkPRPCS9Z3IYXt8DyPD0YjbxVNtBKrik97Wegr1JRG2nhjFUWkcifoIsCe27wrPhj2OOvZs1O4faIr3NGbMpZExgHzkHxvygmag1Gs225ON5Dnk7BqLlZmIYVQ9moF4+zv/HsP97SfJNzEKugFdpDYl9Iy2lrVwZxmYGOY2mZWodfBnGRi41+qliua0aTb+XAMp4X9/1gx0/m2YClR3gzRwzecc372V1ZHRDKzJ/+/Tam9iqUbtARm0QFny5KNRINAMjMl+Z8CzBC9ALVMl+Iw4Yqj8pSnkxE+8QKTck42b8nGyPCs+6Bg7VRKkBjTxk71/+PCpxFXLjXExX8VEaiA+QjgZMZgqbfGGmDeYiIhyA1GzfSgOXR62eE0Tr7aIRzVcSOu85keQmQVytqTpI8AzuUNBb/DTgrtuDDlC78c6Mtwu+WXOJWK+7dw35vLEGHm0HdL9SETzk7vK7uXvjCCtQKwS12c9D/Ebu8acfeP3ZMBF3OkIhEYkITnpgf3PHwDCnkJZE2Tb0j8F8RbL44ZwKT7UBn2+LjWA6nAOookAYEvs8eFhHOqCsCSr+GjzBV4IYs+jpnIeKhlAijOBRJhIrpef3pkiaRLX8ggc4GUXp01FPHI0A2jDcAUjqMG1c8feQHq8eQvlcRRsQ/ufHvmjeI9r0yE6CM+mjaSoGWCcA3CArLP3Vx9X9o5ebBkRxjGW+RFo4KkKZ06LAcTGJkRviUXdZMIT99GiJd5M8cBqNYBYtUfOu020N18T8SpPiWDaAN4JyjmEgH4qVNcCp82Q0xenDsFwb+Bk+ORRgoHDvSqQi3H1+JlICUW2hxq1BJ7mUdAM5GInRkGVM6chcOT8iqmSAZccwOZIWDaWGtziLo5MaqCP5rtyHlpWpYImjxLBSGYiP8wxWBN/9iNjPHzynHWddqSQixjBxTXB7ZRo0gTq3EhE60M3gGSeRCEa4F78m719c/viF2nkPQKXDaKczW+8kcediTw0I3UUDRxH//Jx4DIJzMKAEN8iVuiuFu2xwppIDSAt1hPxTr8HOGWGO6bKdn8ByAgEFVe8OuDaqSj4WjBTA04YjrK4CDYUAe7n99LiLdXwx64fsZ4CP/UUOi41QLDo/nrv4C0I/CdqW/jBcni+Jugt5Udc95UyjMBBE9pyQeB7YeGwG/K7QQE/34UQxK00GLDTBscEbIfaVlnAb64irjilug2Fu5FyUpUGXALFgxoGHEBx3i/xU0v2RT5Y7gW/qy2Y+APK+WXJZWLizwAAAABJRU5ErkJggg=="}, {"label": "Long Curls Black II", "data": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAB/klEQVRoBe1Yy3KDMAxMOu1Mr731/3+wH9BDCgwLsi3JayMI6ZBDbGxpH5Khoffvz9tLf95eWv0g/jLw7A6+Bwh4bMC4b8idUrcYWIR/fawyfn7XeT5T4oDRbaTHAEhvUpAQ64kpcmfDWPdyBcU6bTUwERnCR9SagHEfYicVwBJGahhTHr5aDDxAhuRhBNkoCnOxrU5hAvFJUQYjLVj0YzSpmiILYpQtdakWX+NbQOm/A071F7DOSWJG4XFhGQNaNRJSl4Hb1PA03gKNMWA9bQqwqIWWLlAGooTtgVMzQLVxD2EzZpW/ZiA/PuNZ1c5rhIcEmz1GVQMRyvbE+NcG8vO319HJG5Tz5DqSeLcD7DlMEAMvGH72t1BeFVMmSOXPaqyZSeXGyOdWHimsAcTTY4doGlsGukdIBp51zhqg2hlokuZjDQRqi4VquQdkVeibukGuxKfTejvQReao6sbrNeBoOXZrq4Huys02t+bT78RaWUGOUYvx1pCH0Ys197Z2AMCtIlrjwVOMUQYK4KMWIg2wVWXjqBpEGqAIo4MuA9EVbcW7OtBaseh4qwPaf6KjuSm8+cXIfHJZBijwMwRdBkQX2HcENk5A29OWFxqgRAiwMMyzDvJ8vI5QXpGjr7UOeI9Qq/VRulV871HK3gMqcJTqDAdc1P2gdSDDO/flHw4JOwAXmVm8AAAAAElFTkSuQmCC"}, {"label": "Long Waves Black", "data": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAACu0lEQVRoBe1Y207DMAzdEEi88sb//yAfwMOYQ0924jixk2YrSJuEmjrOudhNunH+fD/d43MxQM9GbHfodTfCDaAQ/fF2m/j6TmOeX2ZmlYEkjkXf5J9OOn41JPlLTLww0eS4K97C3AxxR6y0UGykA0sIlaoWZrg7EQOZRD8KImZ7vpUu/9bCIjxwukbOzimUgFpkvsz5DCpM14S7BybEM2Fr7DqL8vYMXKIgpAaC5doaU3p/uPHjcTKTewbMBUaQhRrTVWg0vwLgQGQTcz6PIURiPOac1hj5uHar3AKR+EwHQNrDnZmbwu0aoJOABUm1psgYRI0Fr+pCg79Yaj1CFVCx4pgbaKoKpw2kROf0QbUqsB3ehBe4GYZ1bN1AXs5hA9FjswLJaPODSryGgpmrkYIfe0CC0c/KyjPnCG7WCwPVV15G/ktjdAKaxEB2g+A/uSbdqQPalTIgreU/Nb30lnmajxTrzY/QUhkPBBMD58gL44GaXKpNb+pQ7kDHxFF7xOTVOmEgudGTVAoTjOZXD00+0pf3BwyIAM/EapFDeJZ4AeA3sQeIqmT33oKJeXCEl3IH0mI+ohoowyQNHB3u4pKuIg8GouJBWoAguOMawrNMwMDMV4kQacDUEA6ZSNDZQIDIShkiNwD2rp/6SWnoOC60twOifLaKs+uKasHAv/k6sb0P8lHO7wG8yMzK6M1TlOG3CxlUzVm3JgcS6aWFULpeNVQcbADJnBT9mSlrRRSvBZ6+dsVLMoqlq62B5B6PkDU3E/PEefPDnL3/To9UXxNbnZgS73VhdQe0kbvf9wzMnkxW9cVIK9406VVfFlqbuADEiYCNVUze6QacEXjPAKp2aYFuRxueb+S3uGU+514xMbbyPay0xjMAYA/MmweOXDmXx5wTHvf2QBjkyMSngSOrL9zPDjw7sLMCP0/ufTywLIcSAAAAAElFTkSuQmCC"}], "fringes": [{"label": "Fringe Black", "data": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABd0lEQVRoBe1Wy07DQAxMoEA5VeLC/38eR06AEKTxqtsY1puZTeJCJffS1JkdzyNV2z/dd5u8DnclzdtX1z3elnOZvH7a89bpTeuB/4YPA3/diHcDg7fB3coFjECE6ddoWGMgCXt+sNe/f0/zvdHzfjz38pEwwrPYhEE9La5cycJZ8ZVzxViZP3MWIDBobYASrtKXZAf5bLUg2rKJpW20NECJV4HlxyK/q1vlZTYy3kl7SoQ9YQ20ik/bar/CtpSpjfE+bYI1cK66tnyruWqComS+Az/SOD2rVfI5AY1nZS98/Hriz9yQRZ0EzJFqsxpXm/8OomVXOksZUFu0KDXe9JI1m5Yy34FLiLYSoPYyBoScIrNULJzR+1gDlzRBixdRLQYWhul7LAz45ovZowGckS8iGvDNF7NHAzgjX0Q04JsvZo8GcEa+iGjAN1/MHg3gjHwR0YBvvpg9GsAZ+SKiAd98MXs0gDPyRUQDvvli9mgAZ+SLuPoGjrArL8hI7hLcAAAAAElFTkSuQmCC"}, {"label": "Fringe Auburn", "data": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABqUlEQVRoBe2UMW7DMAxF5aBrgA7de4agV+p9e5EMBbo3NVU/h1YkhU4EcKEXSjTFz/+/5enzPd19Tq8pfX3fLRtWsAfvZRjqttFlu827qZJ7OjWSwGZoUZFncU+/H0ZmFIGLHpjBJR6Ob+nj+J/5/TnnxUxIyAwhMYJAc3iZlqFlLWTkOaWz3KkhJCbLJc6oKQMuy2toKX+taK86PwazOyYHnhlSxhfltRNQ6vXtkON4jofNrr4Rq/UFrFbxeZQvW/myrtibMOWMhUDR+3bbGpI86sue3G2XxzImAthJFCiGYSCGLMfQedacLWvpTyzf1/YWAvlC9ZoymABIHbXkyxz5GhHOzq1MF9l0iVWz9S4whAz9yNM5bxocTCsB6puxUG4lqg5Mc03O9/4+qt603EuAz6k6oEJch11yqNo8P5OiRrW5v9xLgI4WsF5N7x0Ypmi5xKZGXkVBwEt5cMMBlPCK4YCX8uCGAyjhFcMBL+XBDQdQwiuGA17KgxsOoIRXDAe8lAc3HEAJrxgOeCkPbjiAEl4xHPBSHtxwACW8YjjgpTy44QBKeMU/ULZlM+cTj48AAAAASUVORK5CYII="}, {"label": "Fringe Espresso", "data": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABXElEQVRoBe1UQQ6DMAyDaZN23W3//+AesMNGUT21VUldkcmXcAmUYMd2y/q8L8PrcVuW13vY5tYww3d1Y62BPvXj/rR21k4veQqohk4u4srple/dxHgJ+JQDY3DU9t0mKIlxEXEByYlqDt/DzYLKRHpt1NrKHOKM1CVs3aVYc5PxY6DTobbQmSEtQRauIa6CZAR0na9Q/B/AOUzC4wz4jz+BSAlAnKgT+FOtwEdlPmYE7DGyoKmv7e2tHQ1XfDvcPgmDOQOpD2DYm2ntXxe4KHxWwBCsca4ndN169nXr7zMkahpmBWA7dQcssH/D5jW4evj9Jgo9Bcz4dlYAEBkyq8d6Bw6qMoeYAlI1hQCV8+CNBOCEqkYCKufBGwnACVWNBFTOgzcSgBOqGgmonAdvJAAnVDUSUDkP3kgATqhqJKByHryRAJxQ1UhA5Tx4IwE4oaqRgMp58EYCcEJVvwD1Oe9H3efIAAAAAElFTkSuQmCC"}, {"label": "Fringe Auburn II", "data": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABh0lEQVRoBe1Wy27CMBAkFPVWiUPv+Qb+if/lG3rvAYkbEg1aC4cBm92Nw0SqtFxw1uvZeTiCbt+vaJ+f88eq/7zQ8AV4TUVfADwELGCyOoKdwKBOf8PmZiaGh6DV083hMEdAIrbb1scfjve60SM4zSJarpAMVMnfqesrEDZi6ifK3akCRuIwvEAF95Oz8Fz0Cg5gJfyiSSlMETCSF7z117cCm7bytcjf1f6M0yrCK6Ag/3f6rRLCoudXWHDmiHC/xOBQ4piHyoNHDAqTNZ7HPZmjXTnslbVHwMO9TODH1+4/C8WBD8QqGE9nZa56/QS7c/yZGzLwjYAGimKx71Ud9cl6yqx01iUApiApKL916RWbhnpe4iVI1xxwzfUIEHAXWI1FY809zytgSRFu8kJqioBGM7nHQgDXXxs9ErA94nZEAlx/bfRIwPaI2xEJcP210SMB2yNuRyTA9ddGjwRsj7gdkQDXXxs9ErA94nZEAlx/bfRIwPaI2xEJcP210SMB2yNux79P4ArEAj52Fa+xuwAAAABJRU5ErkJggg=="}, {"label": "Fringe Curly Auburn", "data": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAADGElEQVRoBe1WPWgUQRR+d1wliKIXUkQkyIFEBAU9f5pDsFFEEMRUqcTGwtLWwtZSxM4qVUQQRCI2Shp/op2oRZAgBjnvFCVgZ8b55vbtze3OzO7s3aSaB3s78+bNe9/3vdnhaveOkNVWfg6XrrRbNHv8FN26uzh05kci78p5ajlP4rh9Y4HW372mh6traUhnbzo0DhpGr59zBPTV0y21u/tlCGL6wMD34JXy6fFWMmUhjENAAYFqq8vPVL2pqd2kA2cQ7AO5Xu+3crfPn0M3mUxlIlUJCAD/+vGTavnWZl+B6iZvBp59MxH4cVSunT1G+w/NMZFKJKoQEBdbTQVAB5QFi/nSBtH8jGmF0k5t/f1DyPdkrY9ueJOom9NbvQq87ajwrpVBQ3hK2Xm6IAcQAflAQhofKT3EOfYhINB2HBeX8gC7+Y9S0Nm5CQ3yIS/yS/MiUZaAqO/YlQI/Ob9A9Z3N9EFVzBks5iCRfWMdcTB9P/LBQAR1pJUmUeYbEGdmm/T9w3skVoWh1MGjh+nXxjfl66lf9VPmDAuAx7GB7ZnZp5SHD11AHdR7uV7umygiIG5eH6jDVyWKQqnsMcJd35EAnnYRYbaOFJ+/H76xOA93BDtxxbbl+859dc06RXEdIaX8m6XFFA2KQyWTJUDEhWkiPLppPsGA9XWMkZe7gjnqohPSnMep5vgrMbLxxKXL9PbxIyTUjdUZiZUB7NdjbTEj/oI6ej41Lk0gt3PgyALVwehrNj+y6GuWMkZBVGzRN+CbUAet77X5EcNrZYjoOdW4wVdYbkU69PNvWt8Onwsf6lc9QqzaJDm4OmCt13Bde9nbJEFrTTYmG+TNkXDhQz3XNUrPf4wJacztZeo7CaD+iz59li+oww/coYxr1JK6hXVcBJAMNjd4bfsv12UcRgAuAtjg3GzMOFlnYf0iApOFEyBbJBBAVK+UsQNecgUIjh0IIKpXytgBL7kCBMcOBBDVK2XsgJdcAYJjBwKI6pUydsBLrgDBsQMBRPVKGTvgJVeA4NiBAKJ6pYwd8JIrQHDsQABRvVL+ByIW+diw2nzBAAAAAElFTkSuQmCC"}, {"label": "Fringe Curly Blonde", "data": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAACo0lEQVRoBe1WPW8UMRD1RgFFiqjoACHRRCkoEYiKX8GvzF+goUIgCgqKKE1QFCgQV0QJIgqI5d5OXvzt9SznVF7pzvZ45s17M17fDePZG5N9Lk/s1v3XMl8dWFs8G2NTZBkiCw2pHDuPuZsct5NWndEnTRI/31uU3RcyF/Guf16MjS7O/keAEAHhq1NJcveRMS5xpqYt9F0dUMxiIUsFjIaVBsnfX4UqRxL/e2nM1g5XvjiIJYYIWSRiy6JXz0Zz76U4o7Ksbir86nvKGscKHruRj0nsaAUI+dxRuU6w+vLJSxWuvU0UAHgLRWgESIVwTApV/3b4wax+nBmMeMK1R54L4Nnjp+pErQABJXHcKnce2g+IrNcge3Hxa6KVGidRiMPjxvOWIr4x1SJqXmI5NgQnAbQ9fmpexHEiH8YDl93FcTp/BxGzeHMC/NuGhCmGa4zrKj7Yf26OPr51rd4c+9N5R7w9MuLDjmAFcbihKm6nofBLLJVCIrQYdz2AU+Q9mlI1CNl7+sQcfT42e89e0aN8NMI87EqhE2UBTIsR4DF5tjgkRruLkPPx7eU8Lt40rxcQhUp8YHbJuCJydoS7ewHczdLFujFiMvcOeM7OIgeotQOSMTVCHAoyHcY/55Hx2jAmjgx9mZTrTYxpAThSVmSUZ+kRuj0BQjmbb9u4//lDfen/4lmwMFy5Bm7chRK/dUD5l3gmWElQ716RvywAKQUE1eFHT6Q+gjmG4slw8EoCAIaHo6xu75t5OSYzlwQgoBicRNyscTb/nIDN0mmA1gU0KKoKsndAVa4Gzr0DDYqqguwdUJWrgXPvQIOiqiB7B1TlauDcO9CgqCrI3gFVuRo49w40KKoKsndAVa4Gzr0DDYqqguwdUJWrgXPvQIOiqiD/Adw4yXXLu9ncAAAAAElFTkSuQmCC"}, {"label": "Fringe Blonde", "data": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABmklEQVRoBe1WwUrEMBBtZAUPguxZ8NP9C8/+hF+w4MGTCB4ED2vH9jHTpJlOWruDMAtLmmTy3rz3UnbT+e2x2+vz8f7Z3R1v94L/xb3aFf0C4CHgAiarFHsncFbZ/2DzsBHD0uBSTdrSwxYBQ2M3D/P8Xyde12sIZ7WINVeICPXmuXX9iYUxpn6i2G0VwI0zeQHasfuDszwvawmHsQb8sqq60iKAmye46/sq6LiBa4Fxvh44K0VYBZTNf7/ONyRWTb/ChLNBhP0lZoeGFkFKM4MYoas8LzeJR7tysrZ/tgiY3ksC1whyoZJQnpPPqJmeJV79+vUFtis0Ar88PxEVgda+dXHccO1sGvHlS0186seSgGxqyZHafm09by716U4TzyuyeTL+nQaotZGMpmnaxGW7Qoa72NTicrHZKKsAojSDLvenVjTxtAhQWb02Q4CX8+CNBOCE1xgJeDkP3kgATniNkYCX8+CNBOCE1xgJeDkP3kgATniNkYCX8+CNBOCE1xgJeDkP3kgATniNkYCX8+CNBOCE1/jvE/gBvw5CWcJbFxIAAAAASUVORK5CYII="}, {"label": "Fringe Curly Black", "data": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAACVUlEQVRoBe1VQU7EMAxMYQVCKy5ICxc+AL/g3Rz4BS/gAntDQggElEwaV940cdxSi0si7TZx7LFnnLTdzblTj9vd1j08vUn+vbQZ97qSz9311j3uRfxJ6GZimW84KPrqtAzw/BH2uH+RTBnlcOcvBEIhUI1GTT2QQxdp+G4SmcVElhLoqfBa0VQsPbk/YUQii0gsIRCK54VQcenzxxuOUiNbEwaILCUh4bNU41RVfE8HI4al6xEtTkAkdiOJTD2n627GW0gFjmJfPp27PHGu94eiY+tOf0jUntoO9PzyYc5/0AVrKh5rkEif2CccHk82+Me5Siz4a+5AKJ7OKxLQHAAYrACNcgd4A8KAAVz8Yg6QqOLVjtCB8pQsJUB2JIzv+mDa+dfmfnj3h3X8RmTVZSKMcDGPSEI6QhOlSKExw3TSo8j0Y8Zs2eIBk2JjHUkVYxAndUAMRLAfpE7qS/bBa/gv+aR2HkPzHF7YkzpAwZonEvAkaVF8nfpq8Is+mkucC+bF8v25dsRSDCfJMcX5Jnd5KCJeIlr+y1OqDwUtvQOk2pqkpA4U83UX/otZGOGNktkrgmV855omJOJruZhTvMSvX3Pzr+uvyS8SQDlegXv/gAL0g9lqUA58EJG3OqQj5M6OXf/+7br0w1RFXcEBR4fyS3C1DhTPngS64l41f43AirXYQDUCNrrqUVsH9FrZeLYO2OiqR20d0Gtl49k6YKOrHrV1QK+VjWfrgI2uetTWAb1WNp6tAza66lFbB/Ra2Xi2DtjoqkdtHdBrZePZOmCjqx71Fy0jqVihcyDQAAAAAElFTkSuQmCC"}, {"label": "Fringe Blonde II", "data": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAABnElEQVRoBe2UQWrEMAxFk9LC3KEwR+91eo9CF113U5hFOqp5yDa2I3cM2igQ5Ciyvv7/cfbj6207vS7Xbfv5OC1bVjCB97wMtGx0lI9/T3sj93BqJYFyaFGRK7mXv19GZhWBY8sHZnCJL6/pznPf70JmCYmnvO8/1/3hpeHtU28AEtncEd5Mx910iFPbNmBPecso/R+D2R3bJ/TIkEJEPiNxor5Gffvkii6WT0iUb6uft5IhW1cv36rVnA3zXm8hoG17q96Q5FFfnsn1ek3mbQSwkyggDMNADFkPkOdZs7eupT+xft94thBIB2rUlMEEQOqoJV/nyLeIsNf4m7UdYm2mZ4EhGqqYUv395j+Q4FgJnM9UKqdEded+dyblR38frTetZgnwObUHVEgdNuVQtb//cqVGuxhWswRoaQEb1YzegWGKlkNsauRVFAS8lAc3HEAJrxgOeCkPbjiAEl4xHPBSHtxwACW8YjjgpTy44QBKeMVwwEt5cMMBlPCK4YCX8uCGAyjhFcMBL+XBDQdQwiuGA17KgxsOoIRX/AWRilwgmSHlJQAAAABJRU5ErkJggg=="}], "jewels": [{"label": "Gold Hoops", "data": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAfElEQVR4nO3V0QmAIBDGce2xCRrGEZrAAZugERymCXq1pwPx6Yo7MPz/IFDI7+MQKgQAAAAAAPBLUftiTmuV9VFu9bm3XHok9DpT7UssufS0ofKYhRv0LJpwCdv2Etu9tS89qgFGNscA/ZXK3ppbz8hfoTn+AwAAAAAABw+sTlfl//1EAgAAAABJRU5ErkJggg=="}, {"label": "Pearl Studs", "data": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAWklEQVR4nO3TMQqAMAwF0OqpnD2Eh/QQnXscZ5c6KY61WEF9DwIdEn4yNAQAAAAAKnSljSnOeX8P41Q8d1WTnBTnnNflqHPInWpy+haLPOn1B/zjDwAAAMAHbbEmNDMsicu/AAAAAElFTkSuQmCC"}, {"label": "Gold Necklace", "data": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAAo0lEQVR4nO3UsQ2DMBCFYQexQxiBOrVrqhSsESZgEiahSk2dOgUDkCmOIjKKIktYZ06i+L8S+Z7vsGXnAAAAAAAAAAAAAABIJHMvy+glJ2MZvcjcqzOKnM0/72lrQlMf6kKOxkVd+ddEUN2n3UxNjblwFfZOI3VdqkMnjzV1rX30ihz1102Pbrg120Dd62myV2kR6ty3+UfT/n4SiyGyXqEzWAERjUIUBu20PgAAAABJRU5ErkJggg=="}, {"label": "Hoops & Necklace", "data": "iVBORw0KGgoAAAANSUhEUgAAADAAAAAwCAYAAABXAvmHAAAA1klEQVR4nO3XMQ7CMAxA0RQxcQLOwdy5EwMzN4ADcQROwMTcmXNwAtYwIKOoEtRJbKlV/5MqNVVjO2rVOiEAAAAAAIBZarQ3HttNlPNr/1LPy+WSR4I+b20cJrHkkicNKodZcIM8K01wCbbd9006tlaSR7WAKVvGAoaPVMbW3PJM+Su0jP8AAACYqtq9Qe38qnZakpcWUTs/hIxmbqwIoWmBS+b8YtbtpUX9K0h7n5Zpu5rzKlhtVlz77cuu+y7o/Li75Fp7BA3hU/ypO6SXosciZr+pfwOHyob5it0evwAAAABJRU5ErkJggg=="}]};
+
+  var skinOrder = ['fair','peach','tan','deep'];
+  var skinLabels = {fair:'Fair', peach:'Light Tan', tan:'Tan', deep:'Deep'};
+  var skinList = skinOrder.map(function(k){ return {label:skinLabels[k], data:ASSETS.skins[k], key:k}; });
+
+  var hairLongList = [{label:'None', data:null}].concat(ASSETS.hairLong);
+  var fringeList = [{label:'None', data:null}].concat(ASSETS.fringes);
+  var jewelList = [{label:'None', data:null}].concat(ASSETS.jewels);
+
+  var categories = {
+    skin:     { list: skinList,     hasSwatch:true,  buttonSel:'[data-cat="skin"]' },
+    hairLong: { list: hairLongList, hasSwatch:false, buttonSel:'[data-cat="hairLong"]' },
+    jewel:    { list: jewelList,    hasSwatch:false, buttonSel:'[data-cat="jewel"]' },
+    fringe:   { list: fringeList,   hasSwatch:false, buttonSel:'[data-cat="fringe"]' },
+    shorts:       { list: [], disabled:true, buttonSel:'[data-cat="shorts"]' },
+    accessories:  { list: [], disabled:true, buttonSel:'[data-cat="accessories"]' }
+  };
+
+  var state = { hairLongIndex:0, fringeIndex:0, jewelIndex:0, skinIndex:0 };
+  var activeCat = 'skin';
+  var page = 0;
+
+  var el = {
+    hairLongImg: document.getElementById('duHairLongImg'),
+    skinImg: document.getElementById('duSkinImg'),
+    fringeImg: document.getElementById('duFringeImg'),
+    jewelImg: document.getElementById('duJewelImg'),
+    thumbRow: document.getElementById('duThumbRow'),
+    pageLabel: document.getElementById('duPageLabel'),
+  };
+
+  function png(data){ return data ? ('data:image/png;base64,' + data) : ''; }
+
+  function renderCharacter(){
+    var hl = hairLongList[state.hairLongIndex];
+    var fr = fringeList[state.fringeIndex];
+    var s = skinList[state.skinIndex];
+    var j = jewelList[state.jewelIndex];
+
+    el.hairLongImg.src = hl.data ? png(hl.data) : '';
+    el.hairLongImg.style.visibility = hl.data ? 'visible' : 'hidden';
+
+    el.skinImg.src = png(s.data);
+
+    el.fringeImg.src = fr.data ? png(fr.data) : '';
+    el.fringeImg.style.visibility = fr.data ? 'visible' : 'hidden';
+
+    el.jewelImg.src = j.data ? png(j.data) : '';
+    el.jewelImg.style.visibility = j.data ? 'visible' : 'hidden';
+  }
+
+  function currentIndex(){
+    if(activeCat==='hairLong') return state.hairLongIndex;
+    if(activeCat==='fringe') return state.fringeIndex;
+    if(activeCat==='jewel') return state.jewelIndex;
+    if(activeCat==='skin') return state.skinIndex;
+    return 0;
+  }
+  function setIndex(i){
+    if(activeCat==='hairLong') state.hairLongIndex = i;
+    else if(activeCat==='fringe') state.fringeIndex = i;
+    else if(activeCat==='jewel') state.jewelIndex = i;
+    else if(activeCat==='skin') state.skinIndex = i;
+    renderCharacter();
+  }
+
+  function renderThumbs(){
+    var cat = categories[activeCat];
+    var list = cat.list || [];
+    var slots = el.thumbRow.querySelectorAll('.duThumb');
+    var totalPages = Math.max(1, Math.ceil(list.length/3));
+    if(page >= totalPages) page = totalPages-1;
+    if(page < 0) page = 0;
+
+    for(var s=0;s<3;s++){
+      var idx = page*3+s;
+      var btn = slots[s];
+      btn.innerHTML='';
+      btn.classList.remove('selected');
+      if(cat.disabled || list.length===0){
+        var e = document.createElement('div');
+        e.className='duEmpty';
+        e.textContent = s===1 ? 'Coming soon' : '';
+        btn.appendChild(e);
+        btn.onclick = null;
+        continue;
+      }
+      if(idx >= list.length){ btn.onclick=null; continue; }
+      var item = list[idx];
+      if(idx === currentIndex()) btn.classList.add('selected');
+
+      if(cat.hasSwatch){
+        var dot = document.createElement('div');
+        dot.className='swatchDot';
+        dot.style.background = swatchColor(item.key);
+        btn.appendChild(dot);
+      } else if(item.data){
+        var img = document.createElement('img');
+        img.src = png(item.data);
+        btn.appendChild(img);
+      } else {
+        var e2 = document.createElement('div');
+        e2.className='duEmpty';
+        e2.textContent = item.label;
+        btn.appendChild(e2);
+      }
+      (function(capturedIdx){
+        btn.onclick = function(){ setIndex(capturedIdx); renderThumbs(); };
+      })(idx);
+    }
+    el.pageLabel.textContent = (page+1)+' / '+totalPages;
+  }
+
+  function swatchColor(key){
+    var map = { fair:'#f6dcc0', peach:'#f3b989', tan:'#c98a5a', deep:'#5a3822' };
+    return map[key] || '#ccc';
+  }
+
+  function setActiveCat(cat){
+    activeCat = cat;
+    page = Math.floor(currentIndex()/3);
+    document.querySelectorAll('.duCatBtn').forEach(function(b){ b.classList.remove('active'); });
+    var btn = document.querySelector(categories[cat].buttonSel);
+    if(btn) btn.classList.add('active');
+    renderThumbs();
+    renderCharacter();
+  }
+
+  document.querySelectorAll('.duCatBtn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      setActiveCat(btn.getAttribute('data-cat'));
+    });
+  });
+
+  document.getElementById('duArrowLeft').addEventListener('click', function(){
+    var cat = categories[activeCat];
+    var totalPages = Math.max(1, Math.ceil((cat.list||[]).length/3));
+    page = (page - 1 + totalPages) % totalPages;
+    renderThumbs();
+  });
+  document.getElementById('duArrowRight').addEventListener('click', function(){
+    var cat = categories[activeCat];
+    var totalPages = Math.max(1, Math.ceil((cat.list||[]).length/3));
+    page = (page + 1) % totalPages;
+    renderThumbs();
+  });
+
+  document.getElementById('duResetBtn').addEventListener('click', function(){
+    state = { hairLongIndex:0, fringeIndex:0, jewelIndex:0, skinIndex:0 };
+    renderCharacter();
+    renderThumbs();
+  });
+
+  setActiveCat('skin');
+})();
+</script>
+
+</body>
+</html>
